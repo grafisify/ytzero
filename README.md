@@ -1,6 +1,6 @@
-# #YTZero · riset channel YouTube dari nol
+# #YTZero · riset dan produksi channel YouTube dari nol
 
-Folder ini berisi cara kerja untuk agen AI yang diminta **membangun channel YouTube baru dari nol**, mulai dari memilih niche, menemukan alasan channel itu perlu ada (*why*), sampai menyusun ide konten yang kata kunci dan materinya sudah diriset mendalam. Tujuannya dua: video **mudah ditemukan lewat pencarian**, dan **layak direkomendasikan YouTube** (beranda dan video terkait).
+Folder ini berisi cara kerja untuk agen AI yang diminta **membangun channel YouTube baru dari nol sampai video siap unggah**, mulai dari memilih niche, menemukan alasan channel itu perlu ada (*why*), sampai menyusun ide konten yang kata kunci dan materinya sudah diriset mendalam. Tujuannya dua: video **mudah ditemukan lewat pencarian**, dan **layak direkomendasikan YouTube** (beranda dan video terkait).
 
 Pemilik channel memutuskan. Agen meriset, menyajikan bukti, memberi rekomendasi dengan alasan, lalu menunggu keputusan di tiap titik ⛔.
 
@@ -14,12 +14,28 @@ Pemilik channel memutuskan. Agen meriset, menyajikan bukti, memberi rekomendasi 
 | 4 | `panduan/04-ide-konten-dan-sudut.md` | `channel/bank-ide.md` (15–30 ide tersaring) + 3 ide pertama | ⛔ pemilik memilih ide pertama |
 | 5 | `panduan/05-kemasan-judul-thumbnail.md` | per ide: judul, teks thumbnail, hook 30 detik pertama | ⛔ per episode |
 | 6 | `panduan/06-studi-kasus-pola-video-laris.md` | contoh pola yang sudah terbukti; pakai saat menimbang ide | |
+| 7 | `panduan/07-produksi-konten.md` | folder episode bernomor, urutan produksi, aset/lisensi, **simpanan proyek CapCut**, QA, pelajaran | ⛔ naskah, rencana editing, bab percontohan |
+| 8 | `panduan/08-gaya-visual-sfx.md` | **standar visual**: motion grafis, 3D, foto/footage asli, tanpa adegan diam, info objek, efek suara | |
+| 9 | `panduan/09-mesin-dan-perintah.md` | mesin adegan, prasyarat, perintah dari VO sampai CapCut | |
 
-Templat semua dokumen ada di `templat/`. Alat riset (tanpa API key) ada di `alat/riset_yt.py`.
+Templat semua dokumen ada di `templat/`. Alat riset (tanpa API key) ada di `alat/riset_yt.py`. Alat produksi ada di `alat/` (daftar di `alat/README.md`).
+
+## Standar produksi
+
+| Unsur | Isi |
+|---|---|
+| Alur hibrida | motion grafis, 3D (three.js dan Blender), foto/footage asli berlisensi jelas |
+| Animasi continue | tidak ada adegan diam; kamera paralaks, gerak pelan, geser lembar antaradegan |
+| Variasi | 5–7 jenis adegan per bab, ganti maksimal tiap ±20–35 detik |
+| Info objek | callout, label patokan, grafik data, kliping dokumen |
+| Efek suara | sfx-kit CC0 + buatan sendiri + sonifikasi data asli; tanpa whoosh/riser/boom, tanpa musik |
+| CapCut | video per bab, audio VO dan SFX terpisah, overlay PNG dan teks editable, SRT, draft baru |
+
+**Butuh plugin Motion Format v2** untuk merakit dan merender adegan. Plugin berlisensi dan tidak ada di repo ini.
 
 ## Struktur folder channel yang dihasilkan
 
-Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`:
+Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`. **Folder produksi diberi nomor awal** agar urutan kerja terbaca dari daftar isi (aturan lengkap: `panduan/07-produksi-konten.md` §1):
 
 ```
 <Nama Channel>/
@@ -31,8 +47,22 @@ Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`:
     bank-ide.md           tahap 4
     keputusan.md          kutipan keputusan pemilik + tanggal (templat/keputusan.md)
     data/                 keluaran mentah riset_yt.py (tabel bertanggal)
-  Ep 1 <judul>/brief.md   brief episode (templat/brief-episode.md)
+  00-bersama/             aset & alat bersama semua episode (sfx-kit, mesin, pustaka)
+  01-riset-ide/           riset calon topik berikutnya, belum jadi episode
+  Ep 1 <judul>/
+    01-brief-riset/       brief.md, riset.md, naskah.md, vo-rekam.md
+    02-audio/             vo/, transkrip/, bab/, rencana-editing.md
+    03-aset/              foto (+metadata.json), gambar, video, seismik, data, dokumen
+    04-mesin/             mesin & modul gambar episode
+    05-adegan/            bab/, bab<id>/, cek/
+    06-final/             video 1080p + 720p ringan, SRT, chapter, deskripsi, lembar
+    07-thumbnail/         thumb.html + out/ (3–4 opsi + lembar + uji 320 px)
+    08-capcut/            video-dasar, overlay-png, audio terpisah, teks.json, SRT, README
+    PRODUKSI.md           status per bab + keputusan pemilik + progres
 ```
+
+Draft CapCut yang bisa dibuka di aplikasi dibuat dari folder episode itu:
+`python alat/capcut_paket.py "<folder episode>"` lalu `python alat/capcut_draft.py "<folder episode>" --nama "<slug>-capcut"`.
 
 ## Aturan yang tidak bisa ditawar
 

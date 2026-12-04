@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Templat thumbnail Bumi Bergerak. Salin ke <ep>/thumbnail/thumb.html, satu blok <div class="v" id="X"> per opsi.
+     Lalu: python3 alat/thumbnail/buat.py <ep>/07-thumbnail      (aturan: panduan/05)
+     Kanvas 1920x1080. Sudut kanan bawah (±300x120 px) jangan diisi: tertutup label durasi. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Open+Sans:wght@600;700&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#050d1c}
+#s{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:'Montserrat';color:#fffaf0}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}   /* latar: potret adegan tanpa teks, atau foto arsip */
+.sc{position:absolute;inset:0}                                                      /* scrim: gradasi gelap di belakang teks */
+.k{position:absolute;font:800 58px/1 'Montserrat';letter-spacing:.12em;color:#ffb066;text-shadow:0 4px 18px rgba(0,0,0,.75)}   /* kicker kecil */
+.t{position:absolute;font:900 250px/.92 'Montserrat';letter-spacing:-.015em;text-shadow:0 10px 44px rgba(0,0,0,.8),0 3px 6px rgba(0,0,0,.5);white-space:nowrap}   /* teks utama, maks 4 kata */
+.o{color:#ff8a3d}                                                                   /* satu kata/angka kunci */
+.cr{position:absolute;font:600 20px/1 'Open Sans';color:#fffaf0;opacity:.7;text-shadow:0 2px 6px rgba(0,0,0,.8)}   /* kredit foto */
+svg{position:absolute;left:0;top:0}
+.v{display:none}
+</style></head><body><div id="s">
+
+<!-- Opsi A: latar adegan + teks di bawah. Latar dicerahkan (brightness 1.4–1.5) supaya tidak tenggelam di tema gelap. -->
+<div class="v" id="A">
+  <div class="bg" style="background-image:url(bg-peta.jpg);filter:brightness(1.5) contrast(1.12) saturate(1.3)"></div>
+  <div class="sc" style="background:linear-gradient(180deg,rgba(3,8,18,0) 60%,rgba(3,8,18,.6) 82%,rgba(3,8,18,.85) 100%)"></div>
+  <div class="t" style="left:88px;top:774px;font-size:228px">DUA <span class="o">≠</span> KATA</div>
+</div>
+
+<!-- Opsi B: foto arsip + kicker + dua baris. Kredit foto WAJIB tampil. -->
+<div class="v" id="B">
+  <div class="bg" style="background-image:url(foto.jpg);filter:brightness(1.06) contrast(1.08) saturate(1.12)"></div>
+  <div class="sc" style="background:linear-gradient(180deg,rgba(4,8,16,.1) 30%,rgba(4,8,16,.78) 66%,rgba(4,8,16,.94) 100%)"></div>
+  <div class="k" style="left:96px;top:620px;font-size:52px;color:#fffaf0;opacity:.92">TEMPAT · TAHUN</div>
+  <div class="t" style="left:88px;top:700px;font-size:150px;line-height:1.02">BARIS PERTAMA.<br><span class="o">BARIS KEDUA.</span></div>
+  <div class="cr" style="right:40px;top:28px">Foto: Nama / Lembaga</div>
+</div>
+
+<!-- Opsi C: kicker + angka besar. -->
+<div class="v" id="C">
+  <div class="bg" style="background-image:url(bg-peta.jpg);filter:brightness(1.5) contrast(1.12) saturate(1.3)"></div>
+  <div class="sc" style="background:linear-gradient(180deg,rgba(3,8,18,0) 50%,rgba(3,8,18,.7) 74%,rgba(3,8,18,.9) 100%)"></div>
+  <div class="k" style="left:96px;top:694px;color:#fffaf0">KALAU TERJADI, …</div>
+  <div class="t" style="left:84px;top:772px;font-size:262px"><span class="o">±00</span> SATUAN</div>
+</div>
+
+</div><script>const v = new URLSearchParams(location.search).get('v') || 'A'; document.getElementById(v).style.display = 'block';</script></body></html>

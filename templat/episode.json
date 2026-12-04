@@ -1,0 +1,44 @@
+{
+  "nomor": 1,
+  "slug": "ep01-nama-pendek",
+  "judul": "[ISI: judul kerja]",
+  "fps": 30,
+  "gaya": "v3",
+  "bab": [
+    {
+      "id": "0",
+      "judul": "[ISI: judul chapter, menjelaskan isi]",
+      "vo": "vo-00.mp3"
+    },
+    {
+      "id": "1",
+      "judul": "[ISI]",
+      "vo": "vo-01.mp3"
+    },
+    {
+      "id": "2",
+      "judul": "[ISI]",
+      "vo": "vo-02.mp3"
+    }
+  ],
+  "aset_bab": {},
+  "ganti": [
+    [
+      "\\bmegat(ras|rust)\\b",
+      "megathrust"
+    ],
+    [
+      "\\b[Gg]emba\\b",
+      "gempa"
+    ],
+    [
+      "\\bmagn[ie]tud[eo]\\b",
+      "magnitudo"
+    ],
+    [
+      "\\bkemana\\b",
+      "ke mana"
+    ]
+  ],
+  "baris": {}
+}
