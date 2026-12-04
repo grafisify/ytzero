@@ -2,8 +2,8 @@
 
 Perintah:
   python riset_yt.py saran "kenapa gempa" [--abjad]             saran pencarian (autocomplete) YouTube Indonesia
-  python riset_yt.py cari "likuefaksi palu" [-n 20] [--detail]   hasil pencarian + tayangan (+ tanggal & subscriber jika --detail)
-  python riset_yt.py cari "likuefaksi palu" --api [--sejak 2025-01-01]   versi YouTube Data API (butuh YOUTUBE_API_KEY)
+  python riset_yt.py cari "likuifaksi palu" [-n 20] [--detail]   hasil pencarian + tayangan (+ tanggal & subscriber jika --detail)
+  python riset_yt.py cari "likuifaksi palu" --api [--sejak 2025-01-01]   versi YouTube Data API (butuh YOUTUBE_API_KEY)
   python riset_yt.py channel @handle [-n 60]                     video channel + median tayangan + outlier (>= 3x median)
   python riset_yt.py komentar <id/url video> [-n 300]             komentar teratas + daftar pertanyaan/keraguan penonton
   python riset_yt.py pantau @a @b [--csv data/pantau.csv]         rekam subscriber & median tayangan; tampilkan pertumbuhan sejak rekaman lalu
@@ -19,7 +19,7 @@ Catatan:
   variabel lingkungan YOUTUBE_API_KEY. Kuota gratis 10.000 unit/hari; satu pencarian ±102 unit (search 100 +
   videos 1 + channels 1), jadi ±95 pencarian/hari.
 """
-import argparse, csv, datetime, json, os, re, statistics, string, subprocess, sys, urllib.parse, urllib.request
+import argparse, csv, datetime, json, os, re, shutil, statistics, string, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 sys.stdout.reconfigure(encoding="utf-8")
 HARI_INI = datetime.date.today()
@@ -27,18 +27,40 @@ KATA_TANYA = re.compile(r"\?|\b(kenapa|mengapa|bagaimana|gimana|gmn|apa(kah)?|ko
 
 
 def saran(q, abjad=False):
-    hasil = []
-    for k in [q] + ([f"{q} {c}" for c in string.ascii_lowercase] if abjad else []):
+    hasil, gagal = [], []
+    kueri = [q] + ([f"{q} {c}" for c in string.ascii_lowercase] if abjad else [])
+    for k in kueri:
         url = "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&hl=id&gl=id&q=" + urllib.parse.quote(k)
-        with urllib.request.urlopen(url, timeout=15) as r:
-            hasil += [s for s in json.loads(r.read().decode("utf-8", "replace"))[1] if s not in hasil]
-    return hasil
+        try:
+            with urllib.request.urlopen(url, timeout=15) as r:
+                hasil += [s for s in json.loads(r.read().decode("utf-8", "replace"))[1] if s not in hasil]
+        except (urllib.error.URLError, OSError, ValueError, IndexError) as e:
+            gagal.append(k)
+            print(f"Peringatan: saran untuk \"{k}\" gagal ({e}).", file=sys.stderr)
+    if len(gagal) == len(kueri):
+        sys.exit("Semua permintaan saran pencarian gagal. Periksa koneksi internet.")
+    return hasil, gagal
+
+
+def perlu_ytdlp():
+    if not shutil.which("yt-dlp"):
+        sys.exit("yt-dlp tidak ditemukan. Pasang dulu: pip install -U yt-dlp")
+
+
+def jalankan_ytdlp(cmd):
+    perlu_ytdlp()
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    if not r.stdout.strip():
+        err = (r.stderr or "").strip().splitlines()
+        print(f"Peringatan: yt-dlp tidak mengembalikan data untuk {cmd[1]}." +
+              (f" Pesan terakhir: {err[-1]}" if err else "") +
+              " Kalau YouTube baru berubah, perbarui: pip install -U yt-dlp", file=sys.stderr)
+    return r.stdout
 
 
 def ytdlp(target, flat=True, extra=()):
     cmd = ["yt-dlp", target, "--ignore-errors", "--no-warnings", "-j", *extra] + (["--flat-playlist"] if flat else ["--skip-download"])
-    out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8").stdout
-    return [json.loads(l) for l in out.splitlines() if l.strip()]
+    return [json.loads(l) for l in jalankan_ytdlp(cmd).splitlines() if l.strip()]
 
 
 def api(endpoint, **params):
@@ -129,8 +151,7 @@ def pantau(handles, path):
                 lama[r["handle"]] = r
     baru, hasil = [], []
     for h in handles:
-        out = subprocess.run(["yt-dlp", url_channel(h), "--flat-playlist", "--playlist-items", "0", "-J", "--no-warnings"],
-                             capture_output=True, text=True, encoding="utf-8").stdout
+        out = jalankan_ytdlp(["yt-dlp", url_channel(h), "--flat-playlist", "--playlist-items", "0", "-J", "--no-warnings"])
         meta = json.loads(out) if out.strip() else {}
         vids = ytdlp(url_channel(h), extra=["--playlist-items", "1-15"])
         vw = [v["view_count"] for v in vids if isinstance(v.get("view_count"), int)]
@@ -140,7 +161,7 @@ def pantau(handles, path):
         baru.append(r)
         p = lama.get(h)
         tumbuh = ""
-        if p and p.get("subscriber") and r["subscriber"]:
+        if p and str(p.get("subscriber") or "0").isdigit() and int(p.get("subscriber") or 0) > 0 and r["subscriber"]:
             hari = (HARI_INI - datetime.date.fromisoformat(p["tanggal"])).days
             selisih = int(r["subscriber"]) - int(p["subscriber"])
             tumbuh = f"{selisih:+,} dalam {hari} hr ({selisih / int(p['subscriber']) * 100:+.1f}%)".replace(",", ".")
@@ -148,6 +169,8 @@ def pantau(handles, path):
                       tumbuh or "rekaman pertama", r["video_terbaru"]])
     ada = os.path.exists(path)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    if not baru:
+        return "Tidak ada handle untuk dipantau."
     with open(path, "a", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(baru[0]))
         if not ada:
@@ -172,7 +195,9 @@ def main():
     q = " ".join(a.target)
 
     if a.mode == "saran":
-        teks = f"### Saran pencarian YouTube: \"{q}\" ({HARI_INI})\n\n" + "\n".join(f"- {x}" for x in saran(q, a.abjad))
+        daftar, gagal = saran(q, a.abjad)
+        teks = (f"### Saran pencarian YouTube: \"{q}\" ({HARI_INI})\n\n" + "\n".join(f"- {x}" for x in daftar) +
+                (f"\n\n_Gagal diambil ({len(gagal)}): {', '.join(gagal)}_" if gagal else ""))
     elif a.mode == "cari":
         if a.api and not os.environ.get("YOUTUBE_API_KEY"):
             sys.exit("YOUTUBE_API_KEY belum diset. Jalankan tanpa --api atau set kuncinya dulu.")
@@ -180,7 +205,7 @@ def main():
         kepala = ["Tayangan", "Durasi", "Umur", "Channel", "Subscriber", "Rasio tayangan/sub", "Judul", "ID"]
         teks = f"### Hasil pencarian YouTube: \"{q}\" ({HARI_INI}, {len(baris)} teratas{', API' if a.api else ''})\n\n" + tabel(kepala, baris)
     elif a.mode == "channel":
-        vids = ytdlp(url_channel(a.target[0]))[: a.n or 60]
+        vids = ytdlp(url_channel(a.target[0]), extra=["--playlist-items", f"1-{a.n or 60}"])
         vw = [v["view_count"] for v in vids if isinstance(v.get("view_count"), int)]
         med = statistics.median(vw) if vw else 0
         baris = [[angka(v.get("view_count")), f"{v['view_count'] / med:.1f}x" if med and v.get("view_count") else "",

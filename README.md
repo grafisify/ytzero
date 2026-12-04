@@ -14,12 +14,13 @@ Pemilik channel memutuskan. Agen meriset, menyajikan bukti, memberi rekomendasi 
 | 4 | `panduan/04-ide-konten-dan-sudut.md` | `channel/bank-ide.md` (15–30 ide tersaring) + 3 ide pertama | ⛔ pemilik memilih ide pertama |
 | 5 | `panduan/05-kemasan-judul-thumbnail.md` | per ide: judul, teks thumbnail, hook 30 detik pertama | ⛔ per episode |
 | 6 | `panduan/06-studi-kasus-pola-video-laris.md` | contoh pola yang sudah terbukti; pakai saat menimbang ide | |
+| 7 | `panduan/07-produksi-konten.md` | folder episode bernomor, urutan produksi, aset/lisensi, **simpanan proyek CapCut**, QA, pelajaran | |
 
-Templat semua dokumen ada di `templat/`. Alat riset (tanpa API key) ada di `alat/riset_yt.py`.
+Templat semua dokumen ada di `templat/`. Alat riset (tanpa API key) ada di `alat/riset_yt.py`. Alat produksi CapCut: `alat/capcut_paket.py` + `alat/capcut_draft.py` (panduan di `panduan/07-produksi-konten.md` §4).
 
 ## Struktur folder channel yang dihasilkan
 
-Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`:
+Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`. **Folder produksi diberi nomor awal** agar urutan kerja terbaca dari daftar isi (aturan lengkap: `panduan/07-produksi-konten.md` §1):
 
 ```
 <Nama Channel>/
@@ -31,8 +32,22 @@ Buat satu folder per channel, misalnya `M:\Youtube\<Nama Channel>\`:
     bank-ide.md           tahap 4
     keputusan.md          kutipan keputusan pemilik + tanggal (templat/keputusan.md)
     data/                 keluaran mentah riset_yt.py (tabel bertanggal)
-  Ep 1 <judul>/brief.md   brief episode (templat/brief-episode.md)
+  00-bersama/             aset & alat bersama semua episode (sfx-kit, mesin, pustaka)
+  01-riset-ide/           riset calon topik berikutnya, belum jadi episode
+  Ep 1 <judul>/
+    01-brief-riset/       brief.md, riset.md, naskah.md, vo-rekam.md
+    02-audio/             vo/, transkrip/, bab/, rencana-editing.md
+    03-aset/              foto (+metadata.json), gambar, video, seismik, data, dokumen
+    04-mesin/             mesin & modul gambar episode
+    05-adegan/            bab/, bab<id>/, cek/
+    06-final/             video 1080p + 720p ringan, SRT, chapter, deskripsi, lembar
+    07-thumbnail/         thumb.html + out/ (3–4 opsi + lembar + uji 320 px)
+    08-capcut/            video-dasar, overlay-png, audio terpisah, teks.json, SRT, README
+    PRODUKSI.md           status per bab + keputusan pemilik + progres
 ```
+
+Draft CapCut yang bisa dibuka di aplikasi dibuat dari folder episode itu:
+`python alat/capcut_paket.py "<folder episode>"` lalu `python alat/capcut_draft.py "<folder episode>" --nama "<slug>-capcut"`.
 
 ## Aturan yang tidak bisa ditawar
 
@@ -62,7 +77,7 @@ python alat/riset_yt.py cari "kueri" --api --sejak 2026-01-01  # opsional: YouTu
 # tambahkan --md channel/data/<nama>.md untuk menyimpan tabel bertanggal
 ```
 
-Butuh Python 3 dan `yt-dlp` (`pip install -U yt-dlp`; perbarui kalau YouTube berubah dan alat gagal). Tidak butuh API key; `--api` opsional memakai kunci gratis YouTube Data API v3 (kuota 10.000 unit/hari ≈ 95 pencarian).
+Butuh Python 3 dan `yt-dlp` (`pip install -U -r alat/requirements.txt`; perbarui kalau YouTube berubah dan alat gagal). Tidak butuh API key; `--api` opsional memakai kunci gratis YouTube Data API v3 (kuota 10.000 unit/hari ≈ 95 pencarian).
 
 Sumber gratis pelengkap (manual, langkahnya di `panduan/03`):
 - **YouTube Studio → Analytics → tab Riset**: data pencarian langsung dari YouTube, termasuk tanda *kesenjangan konten*. Hanya pemilik yang bisa membuka; minta tangkapan layar.
