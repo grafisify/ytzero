@@ -62,7 +62,7 @@ python alat/riset_yt.py cari "kueri" --api --sejak 2026-01-01  # opsional: YouTu
 # tambahkan --md channel/data/<nama>.md untuk menyimpan tabel bertanggal
 ```
 
-Butuh Python 3 dan `yt-dlp` (`pip install -U yt-dlp`; perbarui kalau YouTube berubah dan alat gagal). Tidak butuh API key; `--api` opsional memakai kunci gratis YouTube Data API v3 (kuota 10.000 unit/hari ≈ 95 pencarian).
+Butuh Python 3 dan `yt-dlp` (`pip install -U -r alat/requirements.txt`; perbarui kalau YouTube berubah dan alat gagal). Tidak butuh API key; `--api` opsional memakai kunci gratis YouTube Data API v3 (kuota 10.000 unit/hari ≈ 95 pencarian).
 
 Sumber gratis pelengkap (manual, langkahnya di `panduan/03`):
 - **YouTube Studio → Analytics → tab Riset**: data pencarian langsung dari YouTube, termasuk tanda *kesenjangan konten*. Hanya pemilik yang bisa membuka; minta tangkapan layar.
